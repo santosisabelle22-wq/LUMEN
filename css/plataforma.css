@@ -1,0 +1,268 @@
+/* Plataforma de aprendizagem — CALMA AÍ! */
+:root {
+  --plat-ink: #f7edcf;
+  --plat-muted: #d8dcc8;
+  --plat-gold: #e8c46a;
+  --plat-teal: #6fd3e8;
+  --plat-line: rgba(232, 196, 106, .22);
+}
+
+/* ---------- Marca / modo no cabeçalho ---------- */
+.brand-sub {
+  display: inline-block;
+  margin-left: 8px;
+  font-family: var(--sans);
+  font-size: .58rem;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: #b9d7cd;
+  vertical-align: middle;
+}
+.modo-indicador {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 196, 106, .45);
+  background: rgba(232, 196, 106, .1);
+  color: #f3dca2;
+  font-family: var(--sans);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform .2s ease, background .2s ease, border-color .2s ease;
+}
+.modo-indicador:hover { transform: translateY(-1px); background: rgba(232, 196, 106, .18); }
+.modo-indicador::before { content: '◈'; font-size: .8rem; color: var(--plat-gold); }
+body.modo-curioso .modo-indicador::before { content: '✦'; color: #8ee6cf; }
+body.modo-curioso .modo-indicador {
+  border-color: rgba(111, 211, 232, .45);
+  background: rgba(111, 211, 232, .1);
+  color: #c9f2f8;
+}
+
+/* ---------- Entrada CALMA AÍ ---------- */
+.entrada-modo {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  padding: 28px 18px;
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(111, 211, 232, .16), transparent 34%),
+    radial-gradient(ellipse at 80% 20%, rgba(232, 196, 106, .18), transparent 38%),
+    radial-gradient(ellipse at 50% 100%, rgba(86, 150, 110, .16), transparent 40%),
+    linear-gradient(180deg, #091412 0%, #13241d 45%, #0a1412 100%);
+  overflow-y: auto;
+}
+.entrada-modo[hidden] { display: none !important; }
+.entrada-fundo { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.entrada-grade {
+  position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(232,196,106,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(232,196,106,.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 85%);
+}
+.entrada-orbita {
+  position: absolute; border-radius: 50%; border: 1px solid rgba(232,196,106,.18);
+}
+.entrada-orbita-a { width: 520px; height: 520px; top: -120px; right: -80px; box-shadow: 0 0 80px rgba(111,211,232,.06); }
+.entrada-orbita-b { width: 340px; height: 340px; bottom: 6%; left: -60px; border-color: rgba(111,211,232,.18); }
+
+.entrada-inner {
+  position: relative;
+  width: min(1120px, 100%);
+  padding: clamp(20px, 3vw, 28px);
+  text-align: center;
+}
+.entrada-kicker {
+  margin: 0 0 10px;
+  font-family: var(--display);
+  font-size: .72rem;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: #d7c48a;
+}
+.entrada-aviso {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(3.4rem, 10vw, 7.8rem);
+  line-height: .9;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  color: #f7edcf;
+  text-shadow: 0 10px 40px rgba(0,0,0,.35);
+}
+.entrada-aviso::after {
+  content: '';
+  display: block;
+  width: min(320px, 60vw);
+  height: 2px;
+  margin: 18px auto 0;
+  background: linear-gradient(90deg, transparent, #e8c46a, #6fd3e8, transparent);
+}
+.entrada-titulo {
+  margin: 24px 0 10px;
+  font-family: var(--serif);
+  font-size: clamp(1.6rem, 3.8vw, 3rem);
+  font-weight: 600;
+  line-height: 1.15;
+  color: #f3e8c8;
+}
+.entrada-titulo span { color: #9ee5ef; font-style: italic; }
+.entrada-sub {
+  margin: 0 auto 28px;
+  max-width: 720px;
+  color: #cfd8c8;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.entrada-escolhas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  align-items: stretch;
+  margin: 0 auto;
+  max-width: 980px;
+}
+.entrada-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  min-height: 360px;
+  padding: 28px 28px 24px;
+  border-radius: 28px;
+  border: 1px solid rgba(232,196,106,.28);
+  background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+  color: var(--plat-ink);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 24px 70px rgba(0,0,0,.28);
+  transition: transform .28s ease, box-shadow .28s ease, border-color .28s ease;
+  overflow: hidden;
+}
+.entrada-card:hover { transform: translateY(-6px); box-shadow: 0 34px 90px rgba(0,0,0,.34); }
+.entrada-card::before {
+  content: '';
+  position: absolute; inset: auto -10% -20% auto; width: 220px; height: 220px;
+  border-radius: 50%; background: radial-gradient(circle, rgba(232,196,106,.22), transparent 68%);
+  pointer-events: none;
+}
+.entrada-card-aluno { background: linear-gradient(160deg, rgba(53, 73, 52, .72), rgba(16, 28, 23, .92)); }
+.entrada-card-curioso {
+  border-color: rgba(111,211,232,.28);
+  background: linear-gradient(160deg, rgba(24, 72, 82, .58), rgba(12, 26, 30, .94));
+}
+.entrada-card-curioso::before { background: radial-gradient(circle, rgba(111,211,232,.24), transparent 68%); }
+.entrada-card.is-ativo { outline: 2px solid rgba(232,196,106,.7); outline-offset: 3px; }
+.entrada-card-curioso.is-ativo { outline-color: rgba(111,211,232,.75); }
+
+.entrada-card-topo { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 16px; }
+.entrada-card-icone {
+  width: 54px; height: 54px; display: grid; place-items: center; border-radius: 16px;
+  background: rgba(232,196,106,.14); color: #f0cf7a; font-size: 1.5rem;
+  border: 1px solid rgba(232,196,106,.22);
+}
+.entrada-card-curioso .entrada-card-icone { background: rgba(111,211,232,.12); color: #8ee8f3; border-color: rgba(111,211,232,.2); }
+.entrada-card-etiqueta {
+  font-family: var(--display); font-size: .64rem; letter-spacing: .16em; text-transform: uppercase;
+  color: #e7d59a;
+}
+.entrada-card-curioso .entrada-card-etiqueta { color: #9fe3ec; }
+.entrada-card-nome {
+  font-family: var(--display);
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+  line-height: .95;
+  font-weight: 700;
+  letter-spacing: .02em;
+  color: #fbf1d2;
+  margin-top: 8px;
+}
+.entrada-card-curioso .entrada-card-nome { color: #eafcff; }
+.entrada-card-desc { color: #dbe3d4; line-height: 1.75; font-size: .98rem; max-width: 380px; }
+.entrada-card-lista { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 10px; }
+.entrada-card-lista span {
+  padding: 7px 11px; border-radius: 999px; font-size: .72rem; font-weight: 700;
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.08); color: #efe5c6;
+}
+.entrada-card-cta {
+  margin-top: 8px;
+  font-family: var(--sans); font-size: .84rem; font-weight: 700; color: #f0d487;
+}
+.entrada-card-curioso .entrada-card-cta { color: #9eeaf2; }
+
+.entrada-nota { margin: 22px 0 10px; color: #b9c7bd; font-size: .84rem; }
+.entrada-fechar {
+  background: none; border: none; color: #d7cfa8; font: inherit; font-size: .84rem;
+  text-decoration: underline; text-underline-offset: 4px; cursor: pointer; padding: 8px;
+}
+.entrada-fechar:hover { color: #fff3c9; }
+
+/* ---------- Ajustes da capa / plataforma ---------- */
+.capa-acoes { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.capa-meta strong { color: #f0d487; }
+
+/* ---------- Modo no conteúdo da biblioteca ---------- */
+.modo-badge {
+  display: inline-flex; padding: 4px 10px; border-radius: 999px;
+  background: rgba(232,196,106,.14); border: 1px solid rgba(232,196,106,.24);
+  color: #f0d487; font-size: .72rem; vertical-align: middle;
+}
+.modo-troca-linha { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; }
+.modo-troca-texto { color: var(--bib-suave); font-size: .86rem; }
+.atlas-universo-acoes { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 16px; }
+.atlas-card-meta { display: block; margin-top: 10px; color: #cfe0da; font-size: .76rem; }
+.atlas-assunto-rodape { display: flex; justify-content: space-between; gap: 10px; align-items: center; margin-top: 14px; }
+.atlas-assunto-status { font-size: .68rem; color: #cfe0da; }
+.atlas-card.is-em-breve, .atlas-assunto-card.is-em-breve { opacity: .92; }
+.atlas-card.is-em-breve .atlas-card-status,
+.atlas-assunto-card.is-em-breve .atlas-assunto-status { color: #e8d39c; }
+
+/* ---------- Curioso: resumo e jogos ---------- */
+.bib-resumo-curioso { border-color: rgba(111,211,232,.28); background: linear-gradient(150deg, rgba(18,72,82,.26), rgba(8,21,47,.68)); }
+.bib-resumo-lista { margin: 0; padding-left: 20px; color: #d7e7ef; line-height: 1.75; }
+.bib-resumo-lista li { margin: 10px 0; }
+.bib-detalhes-completos { margin-top: 22px; border: 1px solid rgba(255,255,255,.1); border-radius: 18px; background: rgba(255,255,255,.03); padding: 0 18px 18px; }
+.bib-detalhes-completos summary {
+  cursor: pointer; padding: 16px 0; font-weight: 700; color: #f0d487; list-style: none;
+}
+.bib-detalhes-completos summary::-webkit-details-marker { display: none; }
+.bib-detalhes-completos summary::before { content: '＋ '; color: #9ee5ef; }
+.bib-detalhes-completos[open] summary::before { content: '－ '; }
+.bib-detalhes-completos .bib-blocos { margin-top: 4px; }
+
+.bib-desafio { border-color: rgba(111,211,232,.28); background: linear-gradient(150deg, rgba(16, 66, 78, .35), rgba(8, 21, 47, .72)); }
+.bib-desafio-item { margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.08); }
+.bib-desafio-item:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
+.bib-desafio-definicao { margin: 0 0 12px; color: #e7eef2; line-height: 1.65; }
+.bib-desafio-opcoes { display: grid; gap: 10px; }
+.bib-opcao-pequena { padding: 12px 14px; }
+.bib-desafio-feedback { min-height: 1.2em; margin: 10px 0 0; font-size: .86rem; line-height: 1.55; color: var(--bib-suave); }
+.bib-desafio-feedback.is-correta { color: #9be7be; }
+.bib-desafio-feedback.is-revisao { color: #f3d48f; }
+
+/* ---------- Jornada embutida ---------- */
+body:not(.jornada-memoria-ativa) .jornada-somente { display: none; }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 900px) {
+  .entrada-escolhas { grid-template-columns: 1fr; }
+  .entrada-card { min-height: 0; }
+}
+@media (max-width: 700px) {
+  .brand-sub { display: none; }
+  .modo-indicador { padding: 7px 10px; font-size: .68rem; }
+  .entrada-aviso { font-size: clamp(3rem, 16vw, 5rem); }
+  .entrada-card { padding: 22px; }
+  .entrada-card-nome { font-size: 2.8rem; }
+  .capa-acoes { flex-direction: column; align-items: flex-start; }
+}

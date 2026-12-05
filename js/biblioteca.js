@@ -177,15 +177,27 @@
     atualizarBarraLeitura();
   }
 
+  function rotaEspecial(partes) {
+    if (!partes.length) return false;
+    if (partes[0] === 'jornada-memoria') {
+      /* Rota da jornada original: plataforma.js controla a visibilidade. */
+      rotaAtual = location.hash || '';
+      return true;
+    }
+    return false;
+  }
+
   function processarRota() {
     const partes = partiesDaRota();
+    if (rotaEspecial(partes)) return;
+
     const colecao = partes.length ? colecaoPorId(partes[0]) : null;
 
     if (!colecao) {
-      /* Seletor dos cinco universos. */
-      if (partes[0] === 'bibliotecas') {
+      /* Seletor de matérias/bibliotecas. */
+      if (partes[0] === 'bibliotecas' || partes[0] === 'biblioteca') {
         if (partes.length > 1) {
-          redirecionar(RAIZ + 'bibliotecas');
+          redirecionar(RAIZ + 'biblioteca');
           return;
         }
         aplicarModoBiblioteca(true, true);
@@ -266,9 +278,8 @@
 
   function trilha(colecao, tema, capitulo) {
     const itens = [
-      { href: RAIZ + 'bibliotecas', texto: 'Todas as bibliotecas' },
-      { href: '#inicio', texto: 'Biblioteca principal' },
-      { href: RAIZ + colecao.id, texto: colecao.titulo, atual: !tema }
+      { href: RAIZ + 'biblioteca', texto: 'Biblioteca de matérias' },
+      { href: RAIZ + colecao.id, texto: colecao.titulo, atual: !tema && !capitulo }
     ];
     if (tema) {
       itens.push({
@@ -300,7 +311,7 @@
 
   function trilhaAtlas(universo, assunto) {
     const itens = [
-      { href: RAIZ + 'bibliotecas', texto: 'Todas as bibliotecas' },
+      { href: RAIZ + 'biblioteca', texto: 'Biblioteca de matérias' },
       { href: RAIZ + universo.id, texto: universo.titulo, atual: !assunto }
     ];
     if (assunto) itens.push({ texto: assunto.titulo, atual: true });
@@ -313,14 +324,36 @@
       }).join('') + '</ol></nav>';
   }
 
+  function modoAtual() {
+    return (window.PLATAFORMA_APP && window.PLATAFORMA_APP.obterModo && window.PLATAFORMA_APP.obterModo()) || 'aluno';
+  }
+
   function statusDoUniverso(universo) {
-    return universo.status === 'disponivel' ? 'Aberto para leitura' : 'Em preparação';
+    if (universo.status === 'disponivel') return 'Conteúdo disponível';
+    return 'Estrutura pronta · em breve';
+  }
+
+  function statusDoAssunto(assunto) {
+    if (assunto.status === 'disponivel' || assunto.tipo === 'colecao' || assunto.tipo === 'jornada') return 'Disponível';
+    return 'Em breve';
   }
 
   function renderizarSeletor() {
+    const modo = modoAtual();
+    const rotuloModo = modo === 'curioso' ? 'Modo Curioso' : 'Modo Aluno';
+    const leadModo = modo === 'curioso'
+      ? 'Escolha uma matéria para explorar. No modo Curioso, os conteúdos aparecem de forma leve, com curiosidades, perguntas rápidas e jogos.'
+      : 'Escolha uma matéria para estudar. No modo Aluno, os conteúdos aparecem com explicações completas, exemplos e atividades de revisão.';
+
     const cartoes = ATLAS.map(function (universo) {
+      const disponivel = universo.status === 'disponivel';
+      const totalAssuntos = (universo.assuntos || []).length;
+      const disponiveis = (universo.assuntos || []).filter(function (a) {
+        return a.status === 'disponivel' || a.tipo === 'colecao' || a.tipo === 'jornada';
+      }).length;
+      const meta = disponivel ? disponiveis + ' de ' + totalAssuntos + ' assuntos disponíveis' : totalAssuntos + ' assuntos planejados';
       return '' +
-        '<a class="atlas-card atlas-card--' + esc(universo.cor) + '" ' +
+        '<a class="atlas-card atlas-card--' + esc(universo.cor) + (disponivel ? '' : ' is-em-breve') + '" ' +
         'href="' + esc(universo.rota || RAIZ + universo.id) + '">' +
         '<span class="atlas-card-imagem"><img src="' + esc(universo.imagem) +
         '" alt="" loading="lazy"></span>' +
@@ -329,50 +362,69 @@
         '<span class="atlas-card-kicker">' + esc(universo.kicker) + '</span>' +
         '<span class="atlas-card-titulo">' + esc(universo.titulo) + '</span>' +
         '<span class="atlas-card-descricao">' + esc(universo.descricao) + '</span>' +
+        '<span class="atlas-card-meta">' + esc(meta) + '</span>' +
         '<span class="atlas-card-rodape">' +
         '<span class="atlas-card-status">' + esc(statusDoUniverso(universo)) + '</span>' +
-        '<span class="atlas-card-cta">Entrar <span aria-hidden="true">↗</span></span>' +
+        '<span class="atlas-card-cta">' + (disponivel ? 'Abrir matéria' : 'Ver estrutura') + ' <span aria-hidden="true">↗</span></span>' +
         '</span></span></a>';
     }).join('');
 
     biblioteca.innerHTML =
       '<nav class="bib-trilha" aria-label="Onde você está"><ol><li>' +
-      '<span aria-current="page">Todas as bibliotecas</span></li></ol></nav>' +
+      '<span aria-current="page">Biblioteca de matérias</span></li></ol></nav>' +
       '<div class="bib-view atlas-view atlas-seletor">' +
       '<header class="atlas-intro">' +
-      '<p class="bib-kicker">O atlas dos conhecimentos</p>' +
-      '<h1>Escolha seu universo</h1>' +
-      '<p class="bib-lead">Cinco bibliotecas, cada uma com sua própria atmosfera. Entre em qualquer uma, volte quando quiser e mude de caminho sem seguir uma ordem.</p>' +
+      '<p class="bib-kicker">Biblioteca de aprendizagem · <span class="modo-badge">' + esc(rotuloModo) + '</span></p>' +
+      '<h1>Escolha uma matéria</h1>' +
+      '<p class="bib-lead">' + esc(leadModo) + '</p>' +
+      '<div class="modo-troca-linha">' +
+      '<span class="modo-troca-texto">Você está aprendendo no <strong>' + esc(rotuloModo) + '</strong>.</span>' +
+      '<button class="bib-btn bib-btn-quiet" type="button" data-acao-plataforma="trocar-modo">Trocar modo</button>' +
+      '</div>' +
       '</header>' +
-      '<section class="atlas-grade" aria-label="Bibliotecas do atlas">' + cartoes + '</section>' +
+      '<section class="atlas-grade" aria-label="Matérias da plataforma">' + cartoes + '</section>' +
       '<div class="bib-retorno-geral">' +
-      '<a class="bib-btn bib-btn-quiet" href="#capa">← Voltar à capa</a>' +
+      '<a class="bib-btn bib-btn-quiet" href="#inicio">← Voltar à apresentação</a>' +
       '</div></div>';
   }
 
+  function destinoAssunto(universo, assunto) {
+    if (assunto.rota) return assunto.rota;
+    if (assunto.tipo === 'jornada') return '#/jornada-memoria';
+    if (assunto.tipo === 'colecao' && assunto.colecao && assunto.tema) return RAIZ + assunto.colecao + '/' + assunto.tema;
+    return RAIZ + universo.id + '/' + assunto.id;
+  }
+
   function renderizarUniverso(universo) {
-    const emPreparacao = universo.status !== 'disponivel';
+    const modo = modoAtual();
+    const rotuloModo = modo === 'curioso' ? 'Curioso' : 'Aluno';
     const cartoes = (universo.assuntos || []).map(function (assunto, i) {
+      const disponivel = assunto.status === 'disponivel' || assunto.tipo === 'colecao' || assunto.tipo === 'jornada';
       return '' +
-        '<a class="atlas-assunto-card atlas-assunto--' + esc(assunto.id) + '" ' +
-        'href="' + esc(RAIZ + universo.id + '/' + assunto.id) + '">' +
+        '<a class="atlas-assunto-card atlas-assunto--' + esc(assunto.id) + (disponivel ? '' : ' is-em-breve') + '" ' +
+        'href="' + esc(destinoAssunto(universo, assunto)) + '">' +
         '<span class="atlas-assunto-simbolo" aria-hidden="true">' + esc(assunto.simbolo) + '</span>' +
         '<span class="atlas-assunto-numero">' + dois(i + 1) + '</span>' +
         '<span class="atlas-assunto-titulo">' + esc(assunto.titulo) + '</span>' +
         '<span class="atlas-assunto-descricao">' + esc(assunto.descricao) + '</span>' +
-        '<span class="atlas-assunto-cta">Explorar assunto <span aria-hidden="true">↗</span></span>' +
-        '</a>';
+        '<span class="atlas-assunto-rodape">' +
+        '<span class="atlas-assunto-status">' + esc(statusDoAssunto(assunto)) + '</span>' +
+        '<span class="atlas-assunto-cta">' + (disponivel ? 'Abrir assunto' : 'Ver assunto') + ' <span aria-hidden="true">↗</span></span>' +
+        '</span></a>';
     }).join('');
 
     biblioteca.innerHTML = trilhaAtlas(universo) +
       '<div class="bib-view atlas-view atlas-universo atlas-universo--' + esc(universo.cor) + '">' +
       '<header class="atlas-universo-hero">' +
       '<div class="atlas-universo-copy">' +
-      '<p class="bib-kicker">' + esc(universo.kicker) + '</p>' +
+      '<p class="bib-kicker">' + esc(universo.kicker) + ' · modo ' + esc(rotuloModo) + '</p>' +
       '<h1>' + esc(universo.titulo) + '</h1>' +
       '<p class="bib-lead">' + esc(universo.intro) + '</p>' +
       '<p class="atlas-universo-descricao">' + esc(universo.descricao) + '</p>' +
+      '<div class="atlas-universo-acoes">' +
       '<span class="atlas-selo">' + esc(statusDoUniverso(universo)) + '</span>' +
+      '<button class="bib-btn bib-btn-quiet" type="button" data-acao-plataforma="trocar-modo">Trocar modo</button>' +
+      '</div>' +
       '</div>' +
       '<figure class="atlas-universo-arte">' +
       '<img src="' + esc(universo.imagem) + '" alt="Ambientação ilustrada de ' + esc(universo.titulo) + '">' +
@@ -380,38 +432,50 @@
       '<section class="atlas-assuntos" aria-labelledby="atlasAssuntosTitulo">' +
       '<div class="bib-secao-titulo">' +
       '<p class="bib-kicker">Escolha um caminho</p>' +
-      '<h2 id="atlasAssuntosTitulo">Assuntos deste universo</h2>' +
-      '<p>' + (emPreparacao
-        ? 'Os assuntos já estão organizados. Os textos, ilustrações e atividades de leitura estão sendo preparados — você pode voltar e explorar outro universo a qualquer momento.'
-        : 'Cada assunto abre um roteiro de capítulos com ilustrações e verificação de leitura.') + '</p>' +
+      '<h2 id="atlasAssuntosTitulo">Assuntos desta matéria</h2>' +
+      '<p>Você pode escolher livremente por onde começar. Os assuntos disponíveis abrem o conteúdo no modo ' + esc(rotuloModo) + '; os demais já estão organizados para receber conteúdo depois.</p>' +
       '</div>' +
       '<div class="atlas-assuntos-grid">' + cartoes + '</div></section>' +
       '<div class="bib-retorno-geral">' +
-      '<a class="bib-btn bib-btn-quiet" href="' + esc(RAIZ + 'bibliotecas') + '">← Todas as bibliotecas</a>' +
-      '<a class="bib-btn bib-btn-quiet" href="#capa">Voltar à capa</a>' +
+      '<a class="bib-btn bib-btn-quiet" href="' + esc(RAIZ + 'biblioteca') + '">← Biblioteca de matérias</a>' +
+      '<a class="bib-btn bib-btn-quiet" href="#inicio">Apresentação</a>' +
       '</div></div>';
   }
 
   function renderizarAssunto(universo, assunto) {
+    const modo = modoAtual();
+    const rotuloModo = modo === 'curioso' ? 'Curioso' : 'Aluno';
+    const disponivel = assunto.status === 'disponivel' || assunto.tipo === 'colecao' || assunto.tipo === 'jornada';
+    if (disponivel) {
+      const destino = destinoAssunto(universo, assunto);
+      if (destino && destino !== RAIZ + universo.id + '/' + assunto.id) {
+        redirecionar(destino);
+        return;
+      }
+    }
     biblioteca.innerHTML = trilhaAtlas(universo, assunto) +
       '<div class="bib-view atlas-view atlas-assunto atlas-universo--' + esc(universo.cor) + '">' +
       '<header class="atlas-assunto-hero">' +
       '<span class="atlas-assunto-simbolo-grande" aria-hidden="true">' + esc(assunto.simbolo) + '</span>' +
-      '<p class="bib-kicker">' + esc(universo.titulo) + ' · assunto ' + esc(assunto.titulo) + '</p>' +
+      '<p class="bib-kicker">' + esc(universo.titulo) + ' · assunto · modo ' + esc(rotuloModo) + '</p>' +
       '<h1>' + esc(assunto.titulo) + '</h1>' +
       '<p class="bib-lead">' + esc(assunto.descricao) + '</p>' +
+      '<div class="atlas-universo-acoes">' +
+      '<span class="atlas-selo">Estrutura pronta · conteúdo em breve</span>' +
+      '<button class="bib-btn bib-btn-quiet" type="button" data-acao-plataforma="trocar-modo">Trocar modo</button>' +
+      '</div>' +
       '</header>' +
       '<section class="atlas-preparacao" aria-labelledby="atlasPreparacaoTitulo">' +
       '<div class="atlas-preparacao-arte" aria-hidden="true"><img src="' + esc(universo.imagem) + '" alt=""></div>' +
       '<div class="atlas-preparacao-copy">' +
       '<p class="bib-kicker">Caminho em preparação</p>' +
-      '<h2 id="atlasPreparacaoTitulo">Este assunto ainda vai ganhar sua leitura</h2>' +
-      '<p>A estrutura de navegação já está pronta. Os capítulos, as ilustrações e os recursos interativos deste assunto serão acrescentados em seguida — sem pressa e sem conteúdo improvisado.</p>' +
+      '<h2 id="atlasPreparacaoTitulo">Este assunto já tem lugar na plataforma</h2>' +
+      '<p>Ele faz parte da estrutura de ' + esc(universo.titulo) + ' e foi organizado para receber conteúdo depois. No modo Aluno, ele terá explicações completas, exemplos e atividades. No modo Curioso, terá resumo, curiosidades e desafios interativos.</p>' +
+      '<p class="atlas-preparacao-nota">Por enquanto, você pode explorar os assuntos já disponíveis nesta matéria ou voltar à biblioteca para escolher outro caminho.</p>' +
       '</div></section>' +
       '<div class="bib-retorno-geral">' +
       '<a class="bib-btn bib-btn-quiet" href="' + esc(RAIZ + universo.id) + '">← Voltar a ' + esc(universo.titulo) + '</a>' +
-      '<a class="bib-btn bib-btn-quiet" href="' + esc(RAIZ + 'bibliotecas') + '">Todas as bibliotecas</a>' +
-      '<a class="bib-btn bib-btn-quiet" href="#capa">Voltar à capa</a>' +
+      '<a class="bib-btn bib-btn-quiet" href="' + esc(RAIZ + 'biblioteca') + '">Biblioteca de matérias</a>' +
       '</div></div>';
   }
 
@@ -465,7 +529,7 @@
       '<div class="bib-tema-grid">' + cartoes + '</div>' +
       '</section>' +
       '<div class="bib-retorno-geral">' +
-      '<a class="bib-btn bib-btn-quiet" href="#inicio">← Voltar à biblioteca principal</a>' +
+      '<a class="bib-btn bib-btn-quiet" href="' + esc(RAIZ + 'biblioteca') + '">← Biblioteca de matérias</a>' +
       '</div>' +
       '</div>';
   }
@@ -477,6 +541,11 @@
   function renderizarTema(colecao, tema) {
     const caps = tema.capitulos || [];
     const p = Progresso(colecao, tema);
+    const modo = modoAtual();
+    const rotuloModo = modo === 'curioso' ? 'Curioso' : 'Aluno';
+    const descricaoModo = modo === 'curioso'
+      ? 'Aqui os capítulos aparecem com resumo, curiosidades e desafios rápidos. Escolha qualquer um para explorar.'
+      : 'Aqui os capítulos aparecem com explicação completa, exemplos e atividade de revisão. Escolha qualquer um para estudar.';
 
     const cartoes = caps.map(function (cap) {
       const vista = jaVisitado(colecao.id, tema.id, cap.id);
@@ -490,7 +559,7 @@
         '<span class="bib-cap-kicker">' + esc(era ? era : 'Capítulo ' + cap.numero) + '</span>' +
         '<span class="bib-cap-titulo">' + esc(cap.titulo) + '</span>' +
         '<span class="bib-cap-intro">' + esc(cap.intro) + '</span>' +
-        '<span class="bib-cap-cta">' + (vista ? 'Revisar capítulo' : 'Ler capítulo') + ' <span aria-hidden="true">→</span></span>' +
+        '<span class="bib-cap-cta">' + (vista ? 'Revisar' : (modo === 'curioso' ? 'Explorar' : 'Estudar')) + ' <span aria-hidden="true">→</span></span>' +
         '</span>' +
         '</a>';
     }).join('');
@@ -500,13 +569,16 @@
       'data-colecao="' + esc(colecao.id) + '" data-tema="' + esc(tema.id) + '">' +
       '<header class="bib-tema-hero">' +
       '<div class="bib-tema-hero-copy">' +
-      '<p class="bib-kicker">Tema ' + esc(tema.numero) + ' · ' + esc(tema.duracao) + '</p>' +
+      '<p class="bib-kicker">Tema ' + esc(tema.numero) + ' · ' + esc(tema.duracao) + ' · modo ' + esc(rotuloModo) + '</p>' +
       '<h1>' + esc(tema.titulo) + '</h1>' +
       '<p class="bib-tema-subtitulo-grande">' + esc(tema.subtitulo) + '</p>' +
       '<p class="bib-lead">' + esc(tema.intro) + '</p>' +
       '<div class="bib-progresso-leve">' +
       '<span>' + p.feitos + ' de ' + p.total + ' capítulos visitados</span>' +
       '<span class="bib-track"><span style="width:' + p.pct + '%"></span></span>' +
+      '</div>' +
+      '<div class="atlas-universo-acoes" style="margin-top:14px">' +
+      '<button class="bib-btn bib-btn-quiet" type="button" data-acao-plataforma="trocar-modo">Trocar modo</button>' +
       '</div>' +
       '</div>' +
       '<figure class="bib-tema-hero-arte">' +
@@ -516,15 +588,15 @@
       '<section class="bib-capitulos ' + (tema.id === 'evolucao' ? 'bib-capitulos-linha' : '') + '" ' +
       'aria-labelledby="bibCapitulosTitulo">' +
       '<div class="bib-secao-titulo">' +
-      '<p class="bib-kicker">Roteiro de leitura</p>' +
+      '<p class="bib-kicker">Roteiro de ' + (modo === 'curioso' ? 'descoberta' : 'estudo') + '</p>' +
       '<h2 id="bibCapitulosTitulo">Capítulos disponíveis</h2>' +
-      '<p>Você pode começar pelo primeiro capítulo ou escolher outro ponto do tema.</p>' +
+      '<p>' + esc(descricaoModo) + '</p>' +
       '</div>' +
       '<div class="bib-cap-grid">' + cartoes + '</div>' +
       '</section>' +
       '<div class="bib-retorno-geral">' +
-      '<a class="bib-btn bib-btn-quiet" href="' + esc(RAIZ + colecao.id) + '">← Todas as coleções</a>' +
-      '<a class="bib-btn bib-btn-quiet" href="#inicio">Biblioteca principal</a>' +
+      '<a class="bib-btn bib-btn-quiet" href="' + esc(RAIZ + colecao.id) + '">← Voltar à matéria</a>' +
+      '<a class="bib-btn bib-btn-quiet" href="' + esc(RAIZ + 'biblioteca') + '">Biblioteca de matérias</a>' +
       '</div>' +
       '</div>';
   }
@@ -551,6 +623,31 @@
       '</article>';
   }
 
+  function primeiraFrase(texto) {
+    const t = String(texto || '').trim();
+    const m = t.match(/.+?[.!?](\s|$)/);
+    return m ? m[0].trim() : t;
+  }
+
+  function blocoResumoCurioso(capitulo) {
+    const itens = (capitulo.blocos || []).map(function (bloco) {
+      return '<li><strong>' + esc(bloco.titulo) + ':</strong> ' + esc(primeiraFrase(bloco.texto)) + '</li>';
+    }).join('');
+    return '<section class="bib-painel bib-resumo-curioso" aria-labelledby="bibResumoTitulo">' +
+      '<p class="bib-kicker">Resumo rápido</p>' +
+      '<h2 id="bibResumoTitulo">O essencial deste capítulo</h2>' +
+      '<ul class="bib-resumo-lista">' + itens + '</ul>' +
+      '</section>';
+  }
+
+  function blocoCompletoDetalhes(capitulo) {
+    const blocos = (capitulo.blocos || []).map(blocoDeTexto).join('');
+    return '<details class="bib-detalhes-completos">' +
+      '<summary>Ver explicação completa</summary>' +
+      '<div class="bib-blocos" aria-label="Explicação completa">' + blocos + '</div>' +
+      '</details>';
+  }
+
   function blocoComponentes(capitulo) {
     if (!Array.isArray(capitulo.componentes) || !capitulo.componentes.length) return '';
     return '<section class="bib-painel bib-componentes" aria-labelledby="bibComponentesTitulo">' +
@@ -571,19 +668,25 @@
       '</figure>';
   }
 
-  function blocoVocabulario(capitulo) {
+  function blocoVocabulario(capitulo, modo) {
     if (!Array.isArray(capitulo.vocabulario) || !capitulo.vocabulario.length) return '';
+    const titulo = modo === 'curioso' ? 'Palavras-chave' : 'Vocabulário';
+    const kicker = modo === 'curioso' ? 'Para guardar' : 'Palavras do capítulo';
     return '<section class="bib-painel bib-vocabulario" aria-labelledby="bibVocabularioTitulo">' +
-      '<p class="bib-kicker">Palavras do capítulo</p>' +
-      '<h2 id="bibVocabularioTitulo">Vocabulário</h2>' +
+      '<p class="bib-kicker">' + kicker + '</p>' +
+      '<h2 id="bibVocabularioTitulo">' + titulo + '</h2>' +
       '<dl>' + capitulo.vocabulario.map(function (item) {
         return '<dt>' + esc(item.termo) + '</dt><dd>' + esc(item.definicao) + '</dd>';
       }).join('') + '</dl>' +
       '</section>';
   }
 
-  function blocoPergunta(pergunta) {
+  function blocoPergunta(pergunta, modo) {
     if (!pergunta || !Array.isArray(pergunta.opcoes)) return '';
+    const kicker = modo === 'curioso' ? 'Desafio rápido' : 'Verificação de estudo';
+    const ajuda = modo === 'curioso'
+      ? 'Escolha uma alternativa e veja na hora por que ela faz sentido.'
+      : 'Escolha uma alternativa. A explicação aparece em seguida para ajudar na revisão.';
     const opcoes = pergunta.opcoes.map(function (opcao, i) {
       return '<button class="bib-opcao" type="button" data-bib-acao="responder" data-indice="' + i + '" aria-pressed="false">' +
         '<span class="bib-opcao-letra">' + LETRAS[i] + '</span>' +
@@ -591,13 +694,105 @@
         '</button>';
     }).join('');
     return '<section class="bib-pergunta" aria-labelledby="bibPerguntaTitulo">' +
-      '<p class="bib-kicker">Verificação de leitura</p>' +
+      '<p class="bib-kicker">' + kicker + '</p>' +
       '<h2 id="bibPerguntaTitulo">' + esc(pergunta.enunciado) + '</h2>' +
-      '<p class="bib-pergunta-ajuda">Escolha uma alternativa. A explicação aparece em seguida — sem pressa e sem pontuação.</p>' +
+      '<p class="bib-pergunta-ajuda">' + ajuda + '</p>' +
       '<div class="bib-opcoes" role="group" aria-label="Alternativas da pergunta">' + opcoes + '</div>' +
       '<div class="bib-feedback" hidden></div>' +
       '<p class="bib-feedback-sr sr-only" role="status" aria-live="polite"></p>' +
       '</section>';
+  }
+
+  function embaralhar(lista) {
+    const arr = lista.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+    return arr;
+  }
+
+  function blocoDesafioVocab(capitulo) {
+    const vocab = Array.isArray(capitulo.vocabulario) ? capitulo.vocabulario.filter(function (v) { return v && v.termo && v.definicao; }) : [];
+    if (vocab.length < 2) return '';
+    const itens = vocab.slice(0, 2).map(function (alvo) {
+      const outros = vocab.filter(function (v) { return v.termo !== alvo.termo; }).map(function (v) { return v.termo; });
+      const opcoes = embaralhar([alvo.termo].concat(outros.slice(0, 2)));
+      return '<div class="bib-desafio-item" data-resposta="' + esc(alvo.termo) + '">' +
+        '<p class="bib-desafio-definicao"><strong>Definição:</strong> ' + esc(alvo.definicao) + '</p>' +
+        '<div class="bib-desafio-opcoes">' + opcoes.map(function (termo) {
+          return '<button type="button" class="bib-opcao bib-opcao-pequena" data-bib-acao="desafio-vocab" data-termo="' + esc(termo) + '">' +
+            '<span>' + esc(termo) + '</span></button>';
+        }).join('') + '</div>' +
+        '<p class="bib-desafio-feedback" aria-live="polite"></p>' +
+      '</div>';
+    }).join('');
+    return '<section class="bib-painel bib-desafio" aria-labelledby="bibDesafioTitulo">' +
+      '<p class="bib-kicker">Jogo rápido</p>' +
+      '<h2 id="bibDesafioTitulo">Combine o termo</h2>' +
+      '<p class="bib-pergunta-ajuda">Leia a definição e escolha o termo certo. É um jeito rápido de fixar as ideias do capítulo.</p>' +
+      itens +
+      '</section>';
+  }
+
+  function responderDesafioVocab(botao) {
+    const item = botao.closest('.bib-desafio-item');
+    if (!item || item.dataset.respondido === 'true') return;
+    const resposta = item.dataset.resposta || '';
+    const escolha = botao.dataset.termo || '';
+    const acertou = escolha === resposta;
+    item.dataset.respondido = 'true';
+    item.querySelectorAll('[data-bib-acao="desafio-vocab"]').forEach(function (b) {
+      b.disabled = true;
+      if (b.dataset.termo === resposta) b.classList.add('is-resposta');
+      if (b === botao && !acertou) b.classList.add('is-incorreta');
+      if (b === botao && acertou) b.classList.add('is-correta');
+    });
+    const fb = item.querySelector('.bib-desafio-feedback');
+    if (fb) {
+      fb.className = 'bib-desafio-feedback ' + (acertou ? 'is-correta' : 'is-revisao');
+      fb.textContent = acertou ? 'Boa! Você conectou o termo à ideia certa.' : 'Quase. O termo correto era: ' + resposta + '.';
+    }
+  }
+
+  function responderDesafioOrdem(botao) {
+    const item = botao.closest('.bib-desafio-item');
+    if (!item || item.dataset.respondido === 'true') return;
+    const resposta = item.dataset.resposta || '';
+    const escolha = botao.dataset.valor || '';
+    const acertou = escolha === resposta;
+    item.dataset.respondido = 'true';
+    item.querySelectorAll('[data-bib-acao="desafio-ordem"]').forEach(function (b) {
+      b.disabled = true;
+      if (b.dataset.valor === resposta) b.classList.add('is-resposta');
+      if (b === botao && !acertou) b.classList.add('is-incorreta');
+      if (b === botao && acertou) b.classList.add('is-correta');
+    });
+    const fb = item.querySelector('.bib-desafio-feedback');
+    if (fb) {
+      fb.className = 'bib-desafio-feedback ' + (acertou ? 'is-correta' : 'is-revisao');
+      fb.textContent = acertou ? 'Isso! Você percebeu a sequência do capítulo.' : 'Boa tentativa. A resposta certa era: ' + resposta + '.';
+    }
+  }
+
+  function blocoDesafioOrdem(capitulo) {
+    const blocos = Array.isArray(capitulo.blocos) ? capitulo.blocos : [];
+    if (blocos.length < 3) return '';
+    const primeiro = blocos[0].titulo;
+    const opcoes = embaralhar(blocos.map(function (b) { return b.titulo; })).slice(0, 3);
+    if (opcoes.indexOf(primeiro) === -1) { opcoes[0] = primeiro; }
+    const embaralhadas = embaralhar(opcoes);
+    return '<section class="bib-painel bib-desafio" aria-labelledby="bibDesafioOrdemTitulo">' +
+      '<p class="bib-kicker">Desafio rápido</p>' +
+      '<h2 id="bibDesafioOrdemTitulo">Qual ideia vem primeiro?</h2>' +
+      '<p class="bib-pergunta-ajuda">Olhe para os tópicos do capítulo e escolha qual deles abre a explicação.</p>' +
+      '<div class="bib-desafio-item" data-resposta="' + esc(primeiro) + '">' +
+      '<div class="bib-desafio-opcoes">' + embaralhadas.map(function (titulo) {
+        return '<button type="button" class="bib-opcao bib-opcao-pequena" data-bib-acao="desafio-ordem" data-valor="' + esc(titulo) + '">' +
+          '<span>' + esc(titulo) + '</span></button>';
+      }).join('') + '</div>' +
+      '<p class="bib-desafio-feedback" aria-live="polite"></p>' +
+      '</div></section>';
   }
 
   function navegacaoCapitulo(colecao, tema, capitulo, indice) {
@@ -628,9 +823,33 @@
     const p = Progresso(colecao, tema);
     perguntaAtual = capitulo.pergunta || null;
     leituraAtiva = true;
-
-    const blocos = (capitulo.blocos || []).map(blocoDeTexto).join('');
+    const modo = modoAtual();
+    const rotuloModo = modo === 'curioso' ? 'Curioso' : 'Aluno';
     const era = eraDe(capitulo);
+
+    const blocosCompletos = (capitulo.blocos || []).map(blocoDeTexto).join('');
+    const conteudoPrincipal = modo === 'curioso'
+      ? (
+        blocoResumoCurioso(capitulo) +
+        (capitulo.curiosidade ? '<aside class="bib-curiosidade"><p class="bib-kicker">' + esc(capitulo.curiosidade.titulo) + '</p><p>' + esc(capitulo.curiosidade.texto) + '</p></aside>' : '') +
+        (capitulo.destaque ? '<aside class="bib-destaque"><p class="bib-kicker">' + esc(capitulo.destaque.titulo) + '</p><p>' + esc(capitulo.destaque.texto) + '</p></aside>' : '') +
+        blocoComponentes(capitulo) +
+        blocoDiagrama(capitulo) +
+        blocoDesafioVocab(capitulo) +
+        blocoDesafioOrdem(capitulo) +
+        blocoPergunta(capitulo.pergunta, modo) +
+        blocoCompletoDetalhes(capitulo) +
+        blocoVocabulario(capitulo, modo)
+      )
+      : (
+        '<section class="bib-blocos" aria-label="Tópicos do capítulo">' + blocosCompletos + '</section>' +
+        blocoComponentes(capitulo) +
+        blocoDiagrama(capitulo) +
+        (capitulo.destaque ? '<aside class="bib-destaque"><p class="bib-kicker">' + esc(capitulo.destaque.titulo) + '</p><p>' + esc(capitulo.destaque.texto) + '</p></aside>' : '') +
+        (capitulo.curiosidade ? '<aside class="bib-curiosidade"><p class="bib-kicker">' + esc(capitulo.curiosidade.titulo) + '</p><p>' + esc(capitulo.curiosidade.texto) + '</p></aside>' : '') +
+        blocoVocabulario(capitulo, modo) +
+        blocoPergunta(capitulo.pergunta, modo)
+      );
 
     biblioteca.innerHTML = trilha(colecao, tema, capitulo) +
       '<div class="bib-view bib-capitulo bib-tema--' + esc(tema.cor || tema.id) + '" ' +
@@ -639,12 +858,15 @@
       (capitulo.era ? ' data-era="' + esc(capitulo.era) + '"' : '') + '>' +
       '<div class="bib-leitura-rail" aria-hidden="true"><span id="bibBarraLeitura"></span></div>' +
       '<header class="bib-cap-header">' +
-      '<p class="bib-kicker">' + esc(tema.titulo) + ' · Capítulo ' + capitulo.numero + ' de ' + caps.length + '</p>' +
+      '<p class="bib-kicker">' + esc(tema.titulo) + ' · Capítulo ' + capitulo.numero + ' de ' + caps.length + ' · modo ' + esc(rotuloModo) + '</p>' +
       '<h1>' + esc(capitulo.titulo) + '</h1>' +
       '<p class="bib-lead">' + esc(capitulo.intro) + '</p>' +
       linhaDeCapitulos(colecao, tema, capitulo) +
       '<p class="bib-cap-progresso">Leitura: ' + p.feitos + ' de ' + p.total + ' capítulos visitados neste tema' +
       (era ? ' · ' + esc(era) : '') + '</p>' +
+      '<div class="atlas-universo-acoes" style="margin-top:10px">' +
+      '<button class="bib-btn bib-btn-quiet" type="button" data-acao-plataforma="trocar-modo">Trocar modo</button>' +
+      '</div>' +
       '</header>' +
       '<figure class="bib-cap-imagem">' +
       '<img src="' + esc(capitulo.imagem) + '" alt="Ilustração do capítulo: ' + esc(capitulo.titulo) + '">' +
@@ -652,13 +874,7 @@
       '</figure>' +
       '<div class="bib-cap-layout">' +
       '<div class="bib-conteudo-principal">' +
-      '<section class="bib-blocos" aria-label="Tópicos do capítulo">' + blocos + '</section>' +
-      blocoComponentes(capitulo) +
-      blocoDiagrama(capitulo) +
-      (capitulo.destaque ? '<aside class="bib-destaque"><p class="bib-kicker">' + esc(capitulo.destaque.titulo) + '</p><p>' + esc(capitulo.destaque.texto) + '</p></aside>' : '') +
-      (capitulo.curiosidade ? '<aside class="bib-curiosidade"><p class="bib-kicker">' + esc(capitulo.curiosidade.titulo) + '</p><p>' + esc(capitulo.curiosidade.texto) + '</p></aside>' : '') +
-      blocoVocabulario(capitulo) +
-      blocoPergunta(capitulo.pergunta) +
+      conteudoPrincipal +
       navegacaoCapitulo(colecao, tema, capitulo, indice) +
       '</div>' +
       '<aside class="bib-lateral" aria-label="Resumo do capítulo">' +
@@ -666,6 +882,11 @@
       '<p class="bib-kicker">Neste capítulo</p>' +
       '<ol>' + (capitulo.blocos || []).map(function (b) { return '<li>' + esc(b.titulo) + '</li>'; }).join('') + '</ol>' +
       '<a href="' + esc(RAIZ + colecao.id + '/' + tema.id) + '">Ver índice do tema <span aria-hidden="true">↗</span></a>' +
+      '</div>' +
+      '<div class="bib-lateral-cartao" style="margin-top:14px">' +
+      '<p class="bib-kicker">Modo de estudo</p>' +
+      '<p style="margin:0 0 10px;color:var(--bib-suave);font-size:.82rem;line-height:1.55">' + (modo === 'curioso' ? 'Resumo, curiosidades e desafios rápidos.' : 'Explicação completa, exemplos e revisão.') + '</p>' +
+      '<button class="bib-btn bib-btn-quiet" type="button" data-acao-plataforma="trocar-modo">Trocar para ' + (modo === 'curioso' ? 'Aluno' : 'Curioso') + '</button>' +
       '</div>' +
       '</aside>' +
       '</div>' +
@@ -757,18 +978,27 @@
     estadosOcultacao = secoesOrigem.map(function (no) { return no.hidden; });
 
     biblioteca.addEventListener('click', function (evento) {
-      const link = evento.target.closest('a[href^="#/"]');
+      const link = evento.target.closest('a[href^=""#/""]');
       if (link) {
-        const cabecalho = $('siteHeader');
-        const menu = $('menuToggle');
+        const cabecalho = siteHeader;
+        const menu = menuToggle;
         if (cabecalho) cabecalho.classList.remove('menu-aberto');
         if (menu) {
           menu.setAttribute('aria-expanded', 'false');
           menu.setAttribute('aria-label', 'Abrir menu');
         }
       }
+      const acaoPlataforma = evento.target.closest('[data-acao-plataforma]');
+      if (acaoPlataforma && acaoPlataforma.dataset.acaoPlataforma === 'trocar-modo') {
+        evento.preventDefault();
+        if (window.PLATAFORMA_APP && window.PLATAFORMA_APP.abrirEntrada) window.PLATAFORMA_APP.abrirEntrada();
+        return;
+      }
       const alvo = evento.target.closest('[data-bib-acao]');
-      if (alvo && alvo.dataset.bibAcao === 'responder') responder(alvo);
+      if (!alvo) return;
+      if (alvo.dataset.bibAcao === 'responder') responder(alvo);
+      if (alvo.dataset.bibAcao === 'desafio-vocab') responderDesafioVocab(alvo);
+      if (alvo.dataset.bibAcao === 'desafio-ordem') responderDesafioOrdem(alvo);
     });
 
     window.addEventListener('hashchange', processarRota);

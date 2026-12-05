@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0b1914">
-  <meta name="description" content="Uma capa de livro interativa, cinco universos de conhecimento para explorar livremente e a jornada ilustrada pela evolução da memória.">
-  <title>A Evolução da Memória — Uma Jornada Ilustrada</title>
+  <meta name="description" content="Plataforma de aprendizagem sobre programação e computação. Escolha seu modo, explore matérias e aprenda no seu ritmo.">
+  <title>CALMA AÍ! — Plataforma de Aprendizagem</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,30 +14,76 @@
   <link rel="stylesheet" href="css/biblioteca.css">
   <link rel="stylesheet" href="css/atlas.css">
   <link rel="stylesheet" href="css/conquistas.css">
+  <link rel="stylesheet" href="css/plataforma.css">
 </head>
 <body>
   <div class="grain" aria-hidden="true"></div>
   <div class="particles" id="particles" aria-hidden="true"></div>
   <a class="skip-link" href="#conteudo">Pular para o conteúdo principal</a>
 
+  <!-- ENTRADA / ESCOLHA DE MODO -->
+  <section class="entrada-modo" id="entradaModo" hidden aria-labelledby="entradaTitulo">
+    <div class="entrada-fundo" aria-hidden="true">
+      <div class="entrada-orbita entrada-orbita-a"></div>
+      <div class="entrada-orbita entrada-orbita-b"></div>
+      <div class="entrada-grade"></div>
+    </div>
+    <div class="entrada-inner">
+      <p class="entrada-kicker"><span aria-hidden="true">✦</span> plataforma de aprendizagem <span aria-hidden="true">✦</span></p>
+      <p class="entrada-aviso">CALMA AÍ!</p>
+      <h1 id="entradaTitulo" class="entrada-titulo">Antes de começarmos, <span>você é...</span></h1>
+      <p class="entrada-sub">Escolha como quer aprender. O conteúdo é o mesmo — o jeito de explorar muda.</p>
+
+      <div class="entrada-escolhas" role="group" aria-label="Escolha seu modo de aprendizagem">
+        <button class="entrada-card entrada-card-aluno" type="button" data-escolher-modo="aluno">
+          <span class="entrada-card-topo">
+            <span class="entrada-card-icone" aria-hidden="true">◈</span>
+            <span class="entrada-card-etiqueta">Estudo aprofundado</span>
+          </span>
+          <span class="entrada-card-nome">ALUNO</span>
+          <span class="entrada-card-desc">Explicações completas, capítulos organizados, exemplos práticos e atividades com resposta comentada.</span>
+          <span class="entrada-card-lista">
+            <span>Textos completos</span>
+            <span>Exemplos e diagramas</span>
+            <span>Revisão guiada</span>
+          </span>
+          <span class="entrada-card-cta">Entrar como aluno <span aria-hidden="true">→</span></span>
+        </button>
+
+        <button class="entrada-card entrada-card-curioso" type="button" data-escolher-modo="curioso">
+          <span class="entrada-card-topo">
+            <span class="entrada-card-icone" aria-hidden="true">✦</span>
+            <span class="entrada-card-etiqueta">Descoberta interativa</span>
+          </span>
+          <span class="entrada-card-nome">CURIOSO</span>
+          <span class="entrada-card-desc">Explicações objetivas, curiosidades, perguntas rápidas e jogos para aprender explorando.</span>
+          <span class="entrada-card-lista">
+            <span>Resumos claros</span>
+            <span>Curiosidades</span>
+            <span>Jogos e desafios</span>
+          </span>
+          <span class="entrada-card-cta">Entrar como curioso <span aria-hidden="true">→</span></span>
+        </button>
+      </div>
+
+      <p class="entrada-nota">Você pode trocar de modo depois, sem perder seu progresso.</p>
+      <button class="entrada-fechar" id="fecharEntradaModo" type="button">Continuar com o modo atual</button>
+    </div>
+  </section>
+
   <header class="site-header" id="siteHeader">
-    <a class="brand" href="#inicio" data-nav="inicio" aria-label="A Evolução da Memória — voltar ao início">
+    <a class="brand" href="#capa" aria-label="CALMA AÍ! — início">
       <span class="brand-mark" aria-hidden="true">✦</span>
-      <span class="brand-text">A Evolução da Memória</span>
+      <span class="brand-text">CALMA AÍ! <span class="brand-sub">aprendizagem</span></span>
     </a>
     <nav class="site-nav" id="siteNav" aria-label="Navegação principal">
-      <a class="nav-biblioteca" href="#/tecnologia" data-nav="biblioteca">Biblioteca</a>
-      <a class="nav-universos" href="#/bibliotecas" data-nav="universos">Universos</a>
-      <a href="#prologo" data-nav="prologo">Prólogo</a>
-      <a href="#mapa" data-nav="mapa">Mapa</a>
-      <a href="#jornada" data-nav="jornada">Jornada</a>
-      <a href="#linha-do-tempo" data-nav="linha-do-tempo">Tempo</a>
-      <a href="#glossario" data-nav="glossario">Glossário</a>
-      <a href="#comparacao" data-nav="comparacao">Comparar</a>
-      <a href="#conquistas" data-nav="conquistas">Conquistas</a>
-      <a href="#medalhas" data-nav="medalhas">Medalhas</a>
+      <a href="#capa" data-nav="capa">Início</a>
+      <a class="nav-universos" href="#/biblioteca" data-nav="biblioteca">Matérias</a>
+      <a href="#/jornada-memoria" data-nav="jornada-memoria" class="nav-jornada">Jornada da Memória</a>
+      <a href="#inicio" data-nav="inicio" class="nav-sobre">Sobre</a>
     </nav>
     <div class="header-tools">
+      <button class="modo-indicador" id="modoIndicador" type="button" aria-label="Modo atual: Aluno. Trocar modo." title="Modo atual: Aluno. Clique para trocar.">Aluno</button>
       <button class="icon-btn" id="soundToggle" type="button" aria-pressed="false" aria-label="Ativar sons">
         <span aria-hidden="true">♪</span>
       </button>
@@ -52,48 +98,52 @@
   </header>
 
   <main id="conteudo">
-    <!-- CAPA PRINCIPAL — porta de entrada da biblioteca interativa -->
+    <!-- CAPA PRINCIPAL — porta de entrada da plataforma -->
     <section class="capa-principal" id="capa" aria-labelledby="capaTitulo">
-      <div class="capa-fundo" role="img" aria-label="Livro aberto e luminoso entre estrelas, folhas, órbitas e trilhas de dados"></div>
+      <div class="capa-fundo" role="img" aria-label="Cenário ilustrado de conhecimento, tecnologia e descoberta"></div>
       <div class="capa-veu" aria-hidden="true"></div>
       <div class="capa-inner">
         <div class="capa-livro">
-          <p class="capa-kicker"><span aria-hidden="true">✦</span> Uma biblioteca interativa de conhecimentos <span aria-hidden="true">✦</span></p>
-          <h1 id="capaTitulo">A Evolução<br><span>da Memória</span></h1>
-          <p class="capa-lead">Do primeiro registro da vida às máquinas que aprendem: cinco universos para explorar livremente, como quem abre um grande livro de descobertas.</p>
-          <a class="btn btn-gold capa-entrar" href="#/bibliotecas">Entrar na biblioteca</a>
-          <p class="capa-meta">5 universos &nbsp;·&nbsp; leitura livre &nbsp;·&nbsp; ilustrações autorais</p>
+          <p class="capa-kicker"><span aria-hidden="true">✦</span> programação · computação · tecnologia <span aria-hidden="true">✦</span></p>
+          <h1 id="capaTitulo">CALMA AÍ!<br><span>vamos aprender.</span></h1>
+          <p class="capa-lead">Uma plataforma para estudar computação do seu jeito: com profundidade quando você quer entender de verdade, ou com exploração leve quando quer descobrir sem pressa.</p>
+          <div class="capa-acoes">
+            <a class="btn btn-gold capa-entrar" href="#/biblioteca">Explorar matérias</a>
+            <a class="btn btn-quiet" href="#/jornada-memoria">Ver a Jornada da Memória</a>
+          </div>
+          <p class="capa-meta">modo <strong data-modo-atual>Aluno</strong> &nbsp;·&nbsp; matérias em crescimento &nbsp;·&nbsp; você escolhe o caminho</p>
         </div>
-        <div class="capa-marginalia" aria-hidden="true"><span>✦</span><span>✧</span><span>✦</span></div>
+        <div class="capa-marginalia" aria-hidden="true"><span>⌘</span><span>✦</span><span>◈</span></div>
       </div>
-      <a class="capa-scroll" href="#inicio" aria-label="Ir para a jornada original"><span aria-hidden="true">⌄</span></a>
+      <a class="capa-scroll" href="#inicio" aria-label="Conhecer a plataforma"><span aria-hidden="true">⌄</span></a>
     </section>
 
-    <!-- ABERTURA -->
+    <!-- APRESENTAÇÃO DA PLATAFORMA / PONTE PARA A JORNADA -->
     <section class="hero" id="inicio">
       <div class="hero-bg" role="img" aria-label="Floresta antiga que se transforma em um mundo digital luminoso"></div>
       <div class="hero-rays" aria-hidden="true"></div>
       <div class="hero-veil" aria-hidden="true"></div>
       <div class="hero-inner">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="eyebrow-line"></span> Um livro que atravessa o tempo</p>
-          <h1>A Evolução<br><span>da Memória</span></h1>
-          <p class="hero-lead">Da primeira resposta de uma célula ao brilho de um chip: uma jornada ilustrada pela forma como a vida aprendeu a lembrar.</p>
+          <p class="eyebrow"><span class="eyebrow-line"></span> Uma plataforma que cresce com você</p>
+          <h1>Aprender<br><span>no seu ritmo</span></h1>
+          <p class="hero-lead">Estude programação e computação em matérias organizadas por assuntos. No modo <strong>Aluno</strong>, você vai fundo. No modo <strong>Curioso</strong>, você explora, testa e joga com o conteúdo.</p>
           <div class="hero-actions">
-            <a class="btn btn-gold" href="#prologo">Começar a explorar <span aria-hidden="true">→</span></a>
+            <a class="btn btn-gold" href="#/biblioteca">Escolher uma matéria <span aria-hidden="true">→</span></a>
+            <a class="btn btn-quiet" href="#/jornada-memoria">Abrir Jornada da Memória</a>
             <button class="btn btn-quiet" id="heroMapBtn" type="button">Ver mapa da jornada</button>
           </div>
-          <p class="hero-meta">7 fases &nbsp;·&nbsp; ilustrações originais &nbsp;·&nbsp; uma história em sete capítulos</p>
+          <p class="hero-meta">Matérias em crescimento &nbsp;·&nbsp; Aluno e Curioso &nbsp;·&nbsp; conteúdo real, no seu ritmo</p>
         </div>
-        <aside class="hero-aside" aria-label="Frase de abertura">
+        <aside class="hero-aside" aria-label="Destaque da plataforma">
           <div class="hero-aside-inner">
-            <span class="aside-flourish" aria-hidden="true">✦</span>
-            <p class="hero-quote">“Toda lembrança começa com um pequeno registro.”</p>
+            <span class="aside-flourish" aria-hidden="true">◈</span>
+            <p class="hero-quote">“O mesmo conteúdo pode ensinar de jeitos diferentes.”</p>
             <span class="aside-flourish" aria-hidden="true">· · ·</span>
           </div>
         </aside>
       </div>
-      <a class="scroll-hint" href="#prologo" aria-label="Rolar para o prólogo"><span aria-hidden="true">⌄</span></a>
+      <a class="scroll-hint" href="#prologo" aria-label="Rolar para a jornada"><span aria-hidden="true">⌄</span></a>
     </section>
 
     <!-- PRÓLOGO -->
@@ -458,7 +508,9 @@
   <script src="js/app.js"></script>
   <script src="js/biblioteca-data.js"></script>
   <script src="js/atlas-data.js"></script>
+  <script src="js/plataforma-data.js"></script>
   <script src="js/biblioteca.js"></script>
+  <script src="js/plataforma.js"></script>
   <script src="js/conquistas-data.js"></script>
   <script src="js/conquistas.js"></script>
 </body>
