@@ -398,20 +398,54 @@
   function renderizarUniverso(universo) {
     const modo = modoAtual();
     const rotuloModo = modo === 'curioso' ? 'Curioso' : 'Aluno';
-    const cartoes = (universo.assuntos || []).map(function (assunto, i) {
+
+    function cardAssunto(assunto, i, mostrarNumero) {
       const disponivel = assunto.status === 'disponivel' || assunto.tipo === 'colecao' || assunto.tipo === 'jornada';
+      const numero = mostrarNumero ? '<span class="atlas-assunto-numero">' + dois(i + 1) + '</span>' : '';
       return '' +
         '<a class="atlas-assunto-card atlas-assunto--' + esc(assunto.id) + (disponivel ? '' : ' is-em-breve') + '" ' +
         'href="' + esc(destinoAssunto(universo, assunto)) + '">' +
         '<span class="atlas-assunto-simbolo" aria-hidden="true">' + esc(assunto.simbolo) + '</span>' +
-        '<span class="atlas-assunto-numero">' + dois(i + 1) + '</span>' +
+        numero +
         '<span class="atlas-assunto-titulo">' + esc(assunto.titulo) + '</span>' +
         '<span class="atlas-assunto-descricao">' + esc(assunto.descricao) + '</span>' +
         '<span class="atlas-assunto-rodape">' +
         '<span class="atlas-assunto-status">' + esc(statusDoAssunto(assunto)) + '</span>' +
-        '<span class="atlas-assunto-cta">' + (disponivel ? 'Abrir assunto' : 'Ver assunto') + ' <span aria-hidden="true">↗</span></span>' +
+        '<span class="atlas-assunto-cta">' + (disponivel ? 'Abrir assunto' : 'Ver assunto') + ' <span aria-hidden="true">→</span></span>' +
         '</span></a>';
-    }).join('');
+    }
+
+    const grupos = Array.isArray(universo.grupos) ? universo.grupos : [];
+    let blocosAssuntos = '';
+    if (grupos.length) {
+      blocosAssuntos = grupos.map(function (grupo) {
+        const itens = (universo.assuntos || []).filter(function (a) { return a.grupo === grupo.id; });
+        if (!itens.length) return '';
+        const cards = itens.map(function (assunto, i) { return cardAssunto(assunto, i, false); }).join('');
+        return '<section class="atlas-grupo" aria-labelledby="grupo-' + esc(grupo.id) + '">' +
+          '<div class="atlas-grupo-head">' +
+          '<p class="bib-kicker">Categoria</p>' +
+          '<h3 id="grupo-' + esc(grupo.id) + '">' + esc(grupo.titulo) + '</h3>' +
+          '<p>' + esc(grupo.descricao) + '</p>' +
+          '</div>' +
+          '<div class="atlas-assuntos-grid">' + cards + '</div>' +
+          '</section>';
+      }).join('');
+      const semGrupo = (universo.assuntos || []).filter(function (a) { return !a.grupo || !grupos.some(function(g){return g.id===a.grupo;}); });
+      if (semGrupo.length) {
+        blocosAssuntos += '<section class="atlas-grupo" aria-labelledby="grupo-outros">' +
+          '<div class="atlas-grupo-head"><p class="bib-kicker">Categoria</p><h3 id="grupo-outros">Outros assuntos</h3><p>Mais caminhos desta matéria.</p></div>' +
+          '<div class="atlas-assuntos-grid">' + semGrupo.map(function(a,i){return cardAssunto(a,i,false);}).join('') + '</div></section>';
+      }
+    } else {
+      const cartoes = (universo.assuntos || []).map(function (assunto, i) { return cardAssunto(assunto, i, true); }).join('');
+      blocosAssuntos = '<div class="atlas-assuntos-grid">' + cartoes + '</div>';
+    }
+
+    const disponiveis = (universo.assuntos || []).filter(function (a) {
+      return a.status === 'disponivel' || a.tipo === 'colecao' || a.tipo === 'jornada';
+    }).length;
+    const total = (universo.assuntos || []).length;
 
     biblioteca.innerHTML = trilhaAtlas(universo) +
       '<div class="bib-view atlas-view atlas-universo atlas-universo--' + esc(universo.cor) + '">' +
@@ -423,11 +457,12 @@
       '<p class="atlas-universo-descricao">' + esc(universo.descricao) + '</p>' +
       '<div class="atlas-universo-acoes">' +
       '<span class="atlas-selo">' + esc(statusDoUniverso(universo)) + '</span>' +
+      '<span class="atlas-selo atlas-selo-suave">' + disponiveis + ' de ' + total + ' assuntos disponíveis</span>' +
       '<button class="bib-btn bib-btn-quiet" type="button" data-acao-plataforma="trocar-modo">Trocar modo</button>' +
       '</div>' +
       '</div>' +
       '<figure class="atlas-universo-arte">' +
-      '<img src="' + esc(universo.imagem) + '" alt="Ambientação ilustrada de ' + esc(universo.titulo) + '">' +
+      '<img src="' + esc(universo.imagem) + '" alt="Ambiência ilustrada de ' + esc(universo.titulo) + '">' +
       '</figure></header>' +
       '<section class="atlas-assuntos" aria-labelledby="atlasAssuntosTitulo">' +
       '<div class="bib-secao-titulo">' +
@@ -435,13 +470,13 @@
       '<h2 id="atlasAssuntosTitulo">Assuntos desta matéria</h2>' +
       '<p>Você pode escolher livremente por onde começar. Os assuntos disponíveis abrem o conteúdo no modo ' + esc(rotuloModo) + '; os demais já estão organizados para receber conteúdo depois.</p>' +
       '</div>' +
-      '<div class="atlas-assuntos-grid">' + cartoes + '</div></section>' +
+      blocosAssuntos +
+      '</section>' +
       '<div class="bib-retorno-geral">' +
       '<a class="bib-btn bib-btn-quiet" href="' + esc(RAIZ + 'biblioteca') + '">← Biblioteca de matérias</a>' +
-      '<a class="bib-btn bib-btn-quiet" href="#inicio">Apresentação</a>' +
+      '<a class="bib-btn bib-btn-quiet" href="#inicio">Como funciona</a>' +
       '</div></div>';
   }
-
   function renderizarAssunto(universo, assunto) {
     const modo = modoAtual();
     const rotuloModo = modo === 'curioso' ? 'Curioso' : 'Aluno';

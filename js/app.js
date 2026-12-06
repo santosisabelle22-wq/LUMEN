@@ -1113,7 +1113,8 @@
     $('nextBtn').addEventListener('click', function () {
       if (atual === TOTAL - 1) irPara('#conclusao'); else irParaCapitulo(atual + 1);
     });
-    $('heroMapBtn').addEventListener('click', function () { abrirModal('mapModal'); });
+    const heroMapBtn = $('heroMapBtn');
+    if (heroMapBtn) heroMapBtn.addEventListener('click', function () { abrirModal('mapModal'); });
     $('openMapBtn').addEventListener('click', function () { abrirModal('mapModal'); });
     $('reviewBtn').addEventListener('click', function () {
       estado.revisou = true;

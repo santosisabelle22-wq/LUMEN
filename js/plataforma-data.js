@@ -46,50 +46,103 @@
       cor: 'tecnologia',
       simbolo: '⌘',
       status: 'disponivel',
+      grupos: [
+        { id: 'fundamentos', titulo: 'Fundamentos da computação', descricao: 'As ideias-base para entender máquinas, dados e instruções.' },
+        { id: 'historia-memoria', titulo: 'História, memória e evolução', descricao: 'Como a humanidade passou a registrar, guardar e transformar informação.' },
+        { id: 'tecnologias-em-acao', titulo: 'Tecnologias em ação', descricao: 'Sistemas que aprendem, sentem, agem e conectam o mundo.' }
+      ],
       assuntos: [
         {
           id: 'memoria-magnetica',
+          grupo: 'historia-memoria',
           titulo: 'Memória Magnética',
           descricao: 'A jornada da memória: da vida celular aos sistemas digitais, com linha do tempo, glossário e comparações.',
-          simbolo: '✶',
+          simbolo: '🧠',
           status: 'disponivel',
           tipo: 'jornada',
           rota: '#/jornada-memoria'
         },
         {
-          id: 'ia',
-          titulo: 'Inteligência Artificial',
-          descricao: 'Como sistemas reconhecem padrões, aprendem com dados e onde é preciso cuidado.',
-          simbolo: '◈',
-          status: 'disponivel',
-          tipo: 'colecao',
-          colecao: 'tecnologia',
-          tema: 'ia'
-        },
-        {
           id: 'evolucao-tecnologia',
+          grupo: 'historia-memoria',
           titulo: 'Evolução da Tecnologia',
           descricao: 'Das primeiras ferramentas aos computadores e à internet: uma linha do tempo de invenções.',
-          simbolo: '⌁',
+          simbolo: '🕰️',
           status: 'disponivel',
           tipo: 'colecao',
           colecao: 'tecnologia',
           tema: 'evolucao'
         },
         {
+          id: 'hardware-software',
+          grupo: 'fundamentos',
+          titulo: 'Hardware e Software',
+          descricao: 'O que é parte física, o que é programa e como os dois trabalham juntos.',
+          simbolo: '🧩',
+          status: 'planejado'
+        },
+        {
+          id: 'dados-informacao',
+          grupo: 'fundamentos',
+          titulo: 'Dados e Informação',
+          descricao: 'Como sinais viram dados, e como dados ganham significado.',
+          simbolo: '📊',
+          status: 'planejado'
+        },
+        {
+          id: 'algoritmos-intro',
+          grupo: 'fundamentos',
+          titulo: 'O que é um Algoritmo',
+          descricao: 'Sequências de passos para resolver problemas, do cotidiano ao código.',
+          simbolo: '🪜',
+          status: 'planejado'
+        },
+        {
+          id: 'sistemas-operacionais',
+          grupo: 'fundamentos',
+          titulo: 'Sistemas Operacionais',
+          descricao: 'O software que organiza o computador e faz os programas conversarem com o hardware.',
+          simbolo: '🖥️',
+          status: 'planejado'
+        },
+        {
+          id: 'internet-redes',
+          grupo: 'tecnologias-em-acao',
+          titulo: 'Internet e Redes',
+          descricao: 'Como computadores se conectam, trocam mensagens e compartilham serviços.',
+          simbolo: '🌐',
+          status: 'planejado'
+        },
+        {
+          id: 'ia',
+          grupo: 'tecnologias-em-acao',
+          titulo: 'Inteligência Artificial',
+          descricao: 'Como sistemas reconhecem padrões, aprendem com dados e onde é preciso cuidado.',
+          simbolo: '🤖',
+          status: 'disponivel',
+          tipo: 'colecao',
+          colecao: 'tecnologia',
+          tema: 'ia'
+        },
+        {
           id: 'robotica',
+          grupo: 'tecnologias-em-acao',
           titulo: 'Robótica',
           descricao: 'Sensores, motores e programação trabalhando juntos para agir no mundo físico.',
-          simbolo: '⬢',
+          simbolo: '🦾',
           status: 'disponivel',
           tipo: 'colecao',
           colecao: 'tecnologia',
           tema: 'robotica'
         },
-        topicoPlanejado('hardware-software', 'Hardware e Software', 'O que é parte física, o que é programa e como os dois trabalham juntos.', '▣'),
-        topicoPlanejado('dados-informacao', 'Dados e Informação', 'Como sinais viram dados, e como dados ganham significado.', '◍'),
-        topicoPlanejado('algoritmos-intro', 'O que é um Algoritmo', 'Sequências de passos para resolver problemas, do cotidiano ao código.', '⇢'),
-        topicoPlanejado('internet-redes', 'Internet e Redes', 'Como computadores se conectam, trocam mensagens e compartilham serviços.', '⬡')
+        {
+          id: 'seguranca-digital',
+          grupo: 'tecnologias-em-acao',
+          titulo: 'Segurança Digital',
+          descricao: 'Cuidados, senhas, golpes e como proteger informações no dia a dia.',
+          simbolo: '🔒',
+          status: 'planejado'
+        }
       ]
     },
     {
@@ -189,9 +242,11 @@
       cor: m.cor,
       simbolo: m.simbolo,
       status: m.status === 'disponivel' ? 'disponivel' : 'preparacao',
+      grupos: m.grupos || [],
       assuntos: (m.assuntos || []).map(function (a) {
         return {
           id: a.id,
+          grupo: a.grupo,
           titulo: a.titulo,
           descricao: a.descricao,
           simbolo: a.simbolo,

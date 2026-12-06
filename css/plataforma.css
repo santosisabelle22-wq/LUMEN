@@ -266,3 +266,24 @@ body:not(.jornada-memoria-ativa) .jornada-somente { display: none; }
   .entrada-card-nome { font-size: 2.8rem; }
   .capa-acoes { flex-direction: column; align-items: flex-start; }
 }
+
+/* Painel de modo na Jornada da Memória */
+.painel-modo-jornada { padding: 18px 20px 40px; }
+.painel-modo-inner { max-width: 1180px; margin: 0 auto; padding: 24px; border-radius: 24px; border: 1px solid rgba(232,196,106,.2); background: linear-gradient(160deg, rgba(22,40,34,.88), rgba(10,20,18,.94)); box-shadow: 0 18px 50px rgba(0,0,0,.2); }
+.painel-modo-topo { display:flex; justify-content:space-between; gap:16px; align-items:flex-start; margin-bottom: 18px; }
+.painel-modo-topo h2 { margin: 6px 0 8px; font-family: var(--serif); font-size: clamp(1.6rem, 3vw, 2.4rem); color: #f7edcf; }
+.painel-modo-lead { margin:0; color: #d7dfcf; line-height:1.7; max-width: 760px; }
+.painel-modo-grid { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; margin: 18px 0; }
+.painel-modo-grid .bib-painel { margin-top: 0; }
+.painel-modo-jornada .bib-pergunta, .painel-modo-jornada .bib-painel { margin-top: 18px; }
+@media (max-width: 800px){ .painel-modo-grid { grid-template-columns: 1fr; } .painel-modo-topo { flex-direction: column; } }
+
+/* Grupos de assuntos */
+.atlas-grupo { margin-top: 28px; }
+.atlas-grupo + .atlas-grupo { margin-top: 34px; padding-top: 28px; border-top: 1px solid rgba(255,255,255,.08); }
+.atlas-grupo-head { margin-bottom: 16px; max-width: 760px; }
+.atlas-grupo-head .bib-kicker { margin-bottom: 6px; }
+.atlas-grupo-head h3 { margin: 0 0 8px; font-size: clamp(1.25rem, 2.2vw, 1.8rem); color: #f3ead2; font-family: var(--serif); }
+.atlas-grupo-head p { margin: 0; color: var(--texto-suave, #c8d3c8); line-height: 1.7; }
+.atlas-selo-suave { background: rgba(255,255,255,.06); color: #e6dcc0; border-color: rgba(255,255,255,.12); }
+.atlas-universo-acoes { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
