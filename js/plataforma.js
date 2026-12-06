@@ -163,7 +163,21 @@
     const ehBiblioteca = hash.indexOf('biblioteca') === 0 || hash.indexOf('bibliotecas') === 0;
     const ehMateria = !!(partes[0] && ((window.PLATAFORMA && (window.PLATAFORMA.materias||[]).some(function(m){return m.id===partes[0];})) || (window.BIBLIOTECA_COLECOES||[]).some(function(c){return c.id===partes[0];})));
     if (ehBiblioteca || ehMateria) document.body.dataset.contexto = 'biblioteca';
-    if (hash === '' || hash === 'capa') document.body.dataset.contexto = 'home';
+    if (hash === '' || hash === 'capa' || hash === 'inicio') document.body.dataset.contexto = 'home';
+
+    /* Na home/plataforma, a Jornada da Memória fica preservada mas só aparece no contexto da jornada. */
+    if (document.body.dataset.contexto !== 'jornada' && !ehBiblioteca && !ehMateria) {
+      const memoriaSecoes = ['prologo','mapa','jornada','linha-do-tempo','glossario','comparacao','conquistas','medalhas','conclusao','fontes'];
+      memoriaSecoes.forEach(function (id) {
+        const sec = document.getElementById(id);
+        if (sec) { sec.hidden = true; }
+      });
+      ['capa','inicio'].forEach(function (id) {
+        const sec = document.getElementById(id);
+        if (sec) { sec.hidden = false; sec.style.removeProperty('display'); }
+      });
+      document.body.dataset.contexto = 'home';
+    }
 
     return false;
   }
